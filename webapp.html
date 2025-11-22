@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shr's Dessert Shop</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f9f5f0;
+            color: #5a4a42;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 1px solid #e8d8c9;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            color: #8b5a3c;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a68a7e;
+        }
+        
+        .menu-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .menu-item {
+            background-color: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+        
+        .menu-item:hover {
+            transform: translateY(-5px);
+        }
+        
+        .item-image {
+            height: 180px;
+            background-color: #f0e6dd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #a68a7e;
+            overflow: hidden;
+        }
+        
+        .item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        /* Show placeholder only when image fails */
+        .item-image .placeholder-text { display: none; }
+        .item-image.image-error .placeholder-text { display: block; }
+        
+        .placeholder-text {
+            font-size: 0.9rem;
+            color: #a68a7e;
+            text-align: center;
+            padding: 10px;
+        }
+        
+        .item-details {
+            padding: 20px;
+        }
+        
+        .item-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #5a4a42;
+        }
+        
+        .item-price {
+            color: #8b5a3c;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        
+        .quantity-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e8d8c9;
+            border-radius: 6px;
+            text-align: center;
+        }
+        
+        .discount-section {
+            background-color: #f0e6dd;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .discount-label {
+            font-weight: 600;
+            color: #8b5a3c;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: #8b5a3c;
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        .calculate-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: #8b5a3c;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-bottom: 30px;
+        }
+        
+        .calculate-btn:hover {
+            background-color: #6d452e;
+        }
+        
+        .bill-summary {
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .bill-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #8b5a3c;
+            text-align: center;
+        }
+        
+        .order-items {
+            margin-bottom: 20px;
+        }
+        
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0e6dd;
+        }
+        
+        .order-item:last-child {
+            border-bottom: none;
+        }
+        
+        .bill-totals {
+            border-top: 2px solid #e8d8c9;
+            padding-top: 15px;
+        }
+        
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .final-total {
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: #8b5a3c;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 2px solid #e8d8c9;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Shr's Desserts</h1>
+            <p class="subtitle"> ~~ Artisanal Desserts & Drinks ~~</p>
+        </header>
+        
+        
+        <div class="menu-container" id="menuContainer">
+            <!-- Menu items will be generated by JavaScript -->
+        </div>
+        
+        <div class="discount-section">
+            <div class="discount-label">Apply 50% Evening Discount</div>
+            <label class="toggle-switch">
+                <input type="checkbox" id="discountToggle">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <button class="calculate-btn" id="calculateBtn">Calculate Bill</button>
+        
+        <div class="bill-summary hidden" id="billSummary">
+            <h2 class="bill-title">Order Summary</h2>
+            <div class="order-items" id="orderItems">
+                <!-- Order items will be populated here -->
+            </div>
+            <div class="bill-totals">
+                <div class="total-row">
+                    <span>Subtotal:</span>
+                    <span id="subtotal">RM 0.00</span>
+                </div>
+                <div class="total-row">
+                    <span>SST (6%):</span>
+                    <span id="taxAmount">RM 0.00</span>
+                </div>
+                <div class="total-row final-total">
+                    <span>Total Amount:</span>
+                    <span id="totalAmount">RM 0.00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Menu data with image placeholders
+        const menuItems = [
+            { 
+                id: 1, 
+                name: "Fruit Cake", 
+                price: 15.00, 
+                image: "images/fruitcake.jpg",
+                alt: "Fruit Cake"
+            },
+            { 
+                id: 2, 
+                name: "Cheese Tart", 
+                price: 8.00, 
+                image: "images/cheesetart.jpg",
+                alt: "Cheese Tart"
+            },
+            { 
+                id: 3, 
+                name: "Ice Cream", 
+                price: 4.50, 
+                image: "images/icecream.jpg",
+                alt: "Ice Cream"
+            },
+            { 
+                id: 4,
+                name: "Parfait", 
+                price: 13.90, 
+                image: "images/parfait.jpg",
+                alt: "Parfait"
+            },
+            { 
+                id: 5, 
+                name: "Iced Tea", 
+                price: 4.70, 
+                image: "images/icedtea.jpg",
+                alt: "Iced Tea"
+            },
+            { 
+                id: 6, 
+                name: "Matcha Latte", 
+                price: 10.50, 
+                image: "images/matcha.jpg",
+                alt: "Matcha Dessert"
+            },
+            { 
+                id: 7, 
+                name: "Coffee", 
+                price: 7.50, 
+                image: "images/coffee.jpg",
+                alt: "Coffee"
+            },
+            { 
+                id: 8, 
+                name: "Tiramisu", 
+                price: 17.90, 
+                image: "images/tiramisu.jpg",
+                alt: "Tiramisu"
+            }
+        ];
+
+        // Generate menu items
+        const menuContainer = document.getElementById('menuContainer');
+        
+        menuItems.forEach(item => {
+            const menuItem = document.createElement('div');
+            menuItem.className = 'menu-item';
+            menuItem.innerHTML = `
+                <div class="item-image">
+                    <img src="${item.image}" alt="${item.alt}" loading="lazy" onerror="this.parentElement.classList.add('image-error'); this.remove();">
+                    <div class="placeholder-text">Image: ${item.alt}</div>
+                </div>
+                <div class="item-details">
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-price">RM ${item.price.toFixed(2)}</div>
+                    <input type="number" class="quantity-input" id="item-${item.id}" min="0" value="0" placeholder="Quantity">
+                </div>
+            `;
+            menuContainer.appendChild(menuItem);
+        });
+
+        // Calculate bill function
+        document.getElementById('calculateBtn').addEventListener('click', function() {
+            const discountToggle = document.getElementById('discountToggle').checked;
+            let subtotal = 0;
+            const orderItemsContainer = document.getElementById('orderItems');
+            orderItemsContainer.innerHTML = '';
+            
+            // Calculate subtotal
+            menuItems.forEach(item => {
+                const quantity = parseInt(document.getElementById(`item-${item.id}`).value) || 0;
+                if (quantity > 0) {
+                    let price = item.price;
+                    if (discountToggle) {
+                        price = price * 0.5; // Apply 50% discount
+                    }
+                    const itemTotal = price * quantity;
+                    subtotal += itemTotal;
+                    
+                    // Add to order summary
+                    const orderItem = document.createElement('div');
+                    orderItem.className = 'order-item';
+                    orderItem.innerHTML = `
+                        <span>${item.name} (${quantity}x)</span>
+                        <span>RM ${itemTotal.toFixed(2)}</span>
+                    `;
+                    orderItemsContainer.appendChild(orderItem);
+                }
+            });
+            
+            // Calculate tax and total
+            const taxRate = 0.06; // 6% SST
+            const taxAmount = subtotal * taxRate;
+            const totalAmount = subtotal + taxAmount;
+            
+            // Update bill summary
+            document.getElementById('subtotal').textContent = `RM ${subtotal.toFixed(2)}`;
+            document.getElementById('taxAmount').textContent = `RM ${taxAmount.toFixed(2)}`;
+            document.getElementById('totalAmount').textContent = `RM ${totalAmount.toFixed(2)}`;
+            
+            // Show bill summary
+            document.getElementById('billSummary').classList.remove('hidden');
+        });
+    </script>
+</body>
+</html>

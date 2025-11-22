@@ -1,0 +1,42 @@
+name: Test on Windows
+
+on:
+  workflow_dispatch:  # Manual trigger
+
+jobs:
+  test:
+    timeout-minutes: 30
+    runs-on: windows-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+        
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        
+    - name: Start web server and run tests
+      run: |
+        # Start Python HTTP server in background
+        Start-Process -NoNewWindow python -ArgumentList "-m http.server 8000"
+        
+        # Wait for server to start
+        Start-Sleep -Seconds 5
+        
+        # Run the test script
+        python shop_test.py
+        
+    - name: Upload test reports
+      uses: actions/upload-artifact@v4
+      with:
+        name: test-reports-windows
+        path: |
+          reports/
+        retention-days: 30

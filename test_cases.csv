@@ -1,0 +1,11 @@
+test_id,description,discount_applied,qty1,qty2,qty3,qty4,qty5,qty6,qty7,qty8,expected_subtotal,expected_tax,expected_total
+1,No items ordered,false,0,0,0,0,0,0,0,0,0.00,0.00,0.00
+2,Single item without discount,false,1,0,0,0,0,0,0,0,15.00,0.90,15.90
+3,Multiple items without discount,false,1,2,0,1,0,0,0,0,44.90,2.69,47.59
+4,Single item with discount,true,0,0,0,0,0,0,0,1,8.95,0.54,9.49
+5,Multiple items with discount,true,0,1,1,0,0,1,0,0,11.50,0.69,12.19
+6,Mixed order large quantities,false,3,2,1,0,2,1,0,1,103.30,6.20,109.50
+7,All items with discount,true,1,1,1,1,1,1,1,1,41.00,2.46,43.46
+8,Zero quantity items,false,0,0,0,0,0,0,0,0,0.00,0.00,0.00
+9,Maximum quantities,false,10,10,10,10,10,10,10,10,820.00,49.20,869.20
+10,Higher priced items,false,1,0,0,1,0,1,0,1,57.30,3.44,60.74
