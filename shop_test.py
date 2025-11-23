@@ -28,14 +28,10 @@ class TestDessertShop(unittest.TestCase):
         options.add_argument('--window-size=1920,1080')
         options.add_argument('--disable-extensions')
         options.add_argument('--disable-popup-blocking')
-        options.add_argument('--disable-notifications')
-        options.add_argument('--disable-infobars')
-        options.add_argument('--disable-blink-features=AutomationControlled')
-        options.add_argument('--no-first-run')
         
-        # Use webdriver-manager for automatic driver management
-        service = Service(ChromeDriverManager().install())
-        self.driver = webdriver.Chrome(service=service, options=options)
+        # Use the system Chrome that GitHub Actions provides
+        # Let Selenium Manager handle the driver automatically
+        self.driver = webdriver.Chrome(options=options)
         
         # Update the URL to use localhost instead of file://
         self.base_url = "http://localhost:8000/webapp.html"
