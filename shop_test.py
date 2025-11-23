@@ -8,6 +8,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.chrome.service import Service
+from webdriver_manager.chrome import ChromeDriverManager
 from selenium.common.exceptions import (
     SessionNotCreatedException,
     WebDriverException,
@@ -18,19 +19,13 @@ class TestDessertShop(unittest.TestCase):
     
     def setUp(self):
         """Runs before EACH test method - special name"""
-        # Set up Chrome options
+        # Set up Chrome options for CI environment
         options = Options()
-        
-        # Use when running locally using Chrome and chromedriver executables
-        # options.binary_location = "chrome-win32/chrome.exe"
-        # chromedriver_path = "chromedriver-win32/chromedriver.exe"
-        
-        # Use system Chrome and let Selenium Manager fetch a matching ChromeDriver
-        # Avoid pinning a local chromedriver.exe to prevent version mismatch
-        
-        # Add these for cleaner, more robust tests:
+        options.add_argument('--headless')  # Essential for CI
         options.add_argument('--no-sandbox')
         options.add_argument('--disable-dev-shm-usage')
+        options.add_argument('--disable-gpu')
+        options.add_argument('--window-size=1920,1080')
         options.add_argument('--disable-extensions')
         options.add_argument('--disable-popup-blocking')
         options.add_argument('--disable-notifications')
@@ -38,20 +33,13 @@ class TestDessertShop(unittest.TestCase):
         options.add_argument('--disable-blink-features=AutomationControlled')
         options.add_argument('--no-first-run')
         
-        # For headless testing (remove for debugging)
-        # options.add_argument('--headless')
+        # Use webdriver-manager for automatic driver management
+        service = Service(ChromeDriverManager().install())
+        self.driver = webdriver.Chrome(service=service, options=options)
         
-        # Invoke Chrome via Selenium Manager (auto-resolves the correct driver)
-        try:
-            # Simplest: let Selenium handle driver discovery
-            self.driver = webdriver.Chrome(options=options)
-        except (SessionNotCreatedException, WebDriverException):
-            # Fallback path: explicitly create a Service() with no path to trigger Selenium Manager
-            service = Service()
-            self.driver = webdriver.Chrome(service=service, options=options)
-
-        # Maximize browser window
-        self.driver.maximize_window()
+        # Update the URL to use localhost instead of file://
+        self.base_url = "http://localhost:8000/webapp.html"
+        
         # Explicit wait helper
         self.wait = WebDriverWait(self.driver, 10)
         
@@ -79,10 +67,8 @@ class TestDessertShop(unittest.TestCase):
         
         print(f"\nRunning Test Case {test_id}: {description}")
         
-        # Navigate to the web application
-        # Use file:// protocol to load local HTML file directly
-        html_file_path = os.path.abspath("webapp.html")
-        self.driver.get(f"file:///{html_file_path}")
+        # Navigate to the web application using localhost
+        self.driver.get(self.base_url)
         
         # Wait for page to load
         time.sleep(2)
