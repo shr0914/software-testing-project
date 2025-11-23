@@ -1,51 +1,67 @@
 name: Test on Ubuntu
 
 on:
-  workflow_dispatch:  # Manual trigger
+  workflow_dispatch:  # Manual trigger - allows manual execution via GitHub UI
 
 jobs:
   test:
-    timeout-minutes: 30
-    runs-on: ubuntu-latest
+    timeout-minutes: 30  # 30-minute timeout to conserve resources and auto-terminate stalled jobs
+    runs-on: ubuntu-latest  # Execute on latest Ubuntu runner
     
     steps:
+    # 1: Checkout repository code to the runner
     - name: Checkout code
       uses: actions/checkout@v4
       
+    # 2: Set up Python environment for test execution
     - name: Set up Python
       uses: actions/setup-python@v4
       with:
-        python-version: '3.10'
+        python-version: '3.10'  # Use Python 3.10 for compatibility
         
+    # 3: Install Python dependencies from requirements.txt
     - name: Install dependencies
       run: |
-        python -m pip install --upgrade pip
-        pip install -r requirements.txt
+        python -m pip install --upgrade pip  # Upgrade pip to latest version
+        pip install -r requirements.txt  # Install all required Python packages
         
+    # 4: Set up Chrome browser for Selenium testing
     - name: Setup Chrome
       uses: browser-actions/setup-chrome@v1
       with:
-        chrome-version: stable
+        chrome-version: stable  # Use stable Chrome version for reliability
         
+    # 5: Start web server and execute test cases
     - name: Start web server and run tests
       run: |
-        # Start Python HTTP server in background
+        # Start Python HTTP server in background on port 8000
         python -m http.server 8000 &
-        SERVER_PID=$!
+        SERVER_PID=$!  # Store server process ID for later cleanup
         
-        # Wait for server to start
+        # Wait for server to fully start and be ready
         sleep 5
         
-        # Run the test script
+        # Execute the Selenium test script
         python shop_test.py
         
-        # Stop the server
+        # Stop the web server using the stored process ID
         kill $SERVER_PID
         
-    - name: Upload test reports
+    # 6: Upload test report as build artifact (Task 3 requirement)
+    - name: Upload Test Report
       uses: actions/upload-artifact@v4
       with:
-        name: test-reports-ubuntu
+        name: test-report-ubuntu  # Descriptive artifact name for Ubuntu platform
         path: |
-          reports/
+          reports/test_report.html  # Include HTML test report
+          reports/TEST_REPORT.md    # Include markdown test report
+        retention-days: 30  # Keep artifacts for 30 days
+        
+    # 7: Upload test screenshots as separate artifact
+    - name: Upload Test Screenshots
+      uses: actions/upload-artifact@v4
+      with:
+        name: test-screenshots-ubuntu  # Separate artifact for visual evidence
+        path: |
+          reports/*.png  # Include all PNG screenshots from test execution
         retention-days: 30
