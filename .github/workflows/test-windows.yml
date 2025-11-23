@@ -8,7 +8,7 @@ jobs:
     timeout-minutes: 30  # 30-minute timeout matching Ubuntu configuration
     runs-on: windows-latest  # Execute on latest Windows runner for cross-platform testing
     
-    s:
+    steps:
     # 1: Checkout repository code to Windows runner
     - name: Checkout code
       uses: actions/checkout@v4

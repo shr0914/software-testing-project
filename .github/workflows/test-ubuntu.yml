@@ -8,7 +8,7 @@ jobs:
     timeout-minutes: 30  # 30-minute timeout to conserve resources and auto-terminate stalled jobs
     runs-on: ubuntu-latest  # Execute on latest Ubuntu runner
     
-    s:
+    steps:
     # 1: Checkout repository code to the runner
     - name: Checkout code
       uses: actions/checkout@v4
