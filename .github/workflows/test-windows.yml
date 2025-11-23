@@ -1,58 +1,38 @@
 name: Test on Windows
 
 on:
-  workflow_dispatch:  # Manual trigger - consistent with Ubuntu workflow
+  workflow_dispatch:  # Manual trigger
 
 jobs:
   test:
-    timeout-minutes: 30  # 30-minute timeout matching Ubuntu configuration
-    runs-on: windows-latest  # Execute on latest Windows runner for cross-platform testing
+    timeout-minutes: 30
+    runs-on: windows-latest
     
     steps:
-    # 1: Checkout repository code to Windows runner
     - name: Checkout code
       uses: actions/checkout@v4
       
-    # 2: Set up Python environment on Windows
     - name: Set up Python
       uses: actions/setup-python@v4
       with:
-        python-version: '3.10'  # Consistent Python version across platforms
+        python-version: '3.10'
         
-    # 3: Install Python dependencies (same as Ubuntu)
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
         pip install -r requirements.txt
         
-    # 4: Start web server and execute tests (Windows-specific commands)
     - name: Start web server and run tests
       run: |
-        # Start Python HTTP server using Windows PowerShell command
-        # NoNewWindow keeps it running in background
         Start-Process -NoNewWindow python -ArgumentList "-m http.server 8000"
-        
-        # Wait for server to start (Windows equivalent of sleep)
         Start-Sleep -Seconds 5
-        
-        # Execute the same test script as Ubuntu
         python shop_test.py
         
-    # 5: Upload test report artifact (Task 3 requirement)
-    - name: Upload Test Report
+    - name: Upload Test Artifacts
       uses: actions/upload-artifact@v4
       with:
-        name: test-report-windows  # Platform-specific artifact naming
-        path: |
-          reports/test_report.html  # HTML test report
-          reports/TEST_REPORT.md    # Markdown test report
-        retention-days: 30
-        
-    # 6: Upload Windows test screenshots
-    - name: Upload Test Screenshots
-      uses: actions/upload-artifact@v4
-      with:
-        name: test-screenshots-windows  # Windows-specific screenshot artifact
-        path: |
-          reports/*.png  # All test evidence screenshots
+        name: test-artifacts-windows
+        path: |  # Upload all generated files directly
+          test_case_*.png
+          TEST_REPORT.md
         retention-days: 30
