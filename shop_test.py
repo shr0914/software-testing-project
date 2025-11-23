@@ -55,6 +55,25 @@ class TestDessertShop(unittest.TestCase):
                 test_cases.append(row)
         return test_cases
     
+    def take_bill_screenshot(self, test_id, status):
+        """Take screenshot of just the bill summary section"""
+        try:
+            # Find the bill summary element
+            bill_summary = self.driver.find_element(By.ID, "billSummary")
+            
+            # Scroll to make sure bill is visible
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", bill_summary)
+            time.sleep(0.5)
+            
+            # Take screenshot of just the bill section
+            bill_screenshot_name = f"reports/test_case_{test_id}_{status}_bill.png"
+            bill_summary.screenshot(bill_screenshot_name)
+            print(f"Bill screenshot saved: {bill_screenshot_name}")
+            return True
+        except Exception as e:
+            print(f"Could not capture bill screenshot: {str(e)}")
+            return False
+        
     def run_single_test_case(self, test_case):
         """Run a single test case"""
         test_id = test_case['test_id']
@@ -131,14 +150,18 @@ class TestDessertShop(unittest.TestCase):
         print(f"Expected: Subtotal=RM {expected_subtotal:.2f}, Tax=RM {expected_tax:.2f}, Total=RM {expected_total:.2f}")
         print(f"Actual:   Subtotal=RM {actual_subtotal:.2f}, Tax=RM {actual_tax:.2f}, Total=RM {actual_total:.2f}")
         
-        # Take screenshot
+        # Take full screenshot
         status = "PASS" if (abs(actual_subtotal - expected_subtotal) < 0.01 and 
-                           abs(actual_tax - expected_tax) < 0.01 and 
-                           abs(actual_total - expected_total) < 0.01) else "FAIL"
+                        abs(actual_tax - expected_tax) < 0.01 and 
+                        abs(actual_total - expected_total) < 0.01) else "FAIL"
         
         screenshot_name = f"reports/test_case_{test_id}_{status}.png"
         self.driver.save_screenshot(screenshot_name)
-        print(f"Screenshot saved: {screenshot_name}")
+        print(f"Full screenshot saved: {screenshot_name}")
+        
+        # Take bill-specific screenshot
+        self.take_bill_screenshot(test_id, status)
+        
         print(f"Status: {status}")
         
         return status == "PASS"
