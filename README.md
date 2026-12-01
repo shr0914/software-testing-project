@@ -1,7 +1,3 @@
-## SWE30009 - Automated Testing with GitHub Actions
-![Ubuntu Tests](../../actions/workflows/test-ubuntu.yml/badge.svg)
-![Windows Tests](../../actions/workflows/test-windows.yml/badge.svg)
-
 # Dessert Shop Web App with Automated UI Testing
 
 ![Ubuntu Tests](../../actions/workflows/test-ubuntu.yml/badge.svg)
